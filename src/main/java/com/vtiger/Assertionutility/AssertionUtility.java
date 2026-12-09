@@ -15,7 +15,7 @@ public class AssertionUtility {
 		Assert.assertEquals(actual.trim(), expected.trim());
 		UtilityClassObject.getTest().log(Status.PASS, "Hard Assert Equals verified: " + expected);
 	}
-
+//updATE
 	public void hardAssertTrue(boolean condition, String message) {
 		Assert.assertTrue(condition, message);
 		UtilityClassObject.getTest().log(Status.PASS, "Hard Assert True verified: " + message);
