@@ -11,10 +11,11 @@ public class OrganizationsPage {
 		PageFactory.initElements(driver, this);
 	}
 
-	@FindBy(xpath = "//img[@alt='Create Organization...']")
-	private WebElement createNewOrgBtn;
+	// Update the locator to match the '+' / Create Organization button in your Vtiger build
+	@FindBy(xpath = "//img[@title='Create Organization...']")
+	private WebElement createOrgBtn;
 
-	public WebElement getCreateNewOrgBtn() {
-		return createNewOrgBtn;
+	public WebElement getCreateOrgBtn() {
+		return createOrgBtn;
 	}
 }

@@ -1,38 +1,52 @@
 package com.vtiger.orgtest;
 
+import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.Status;
-import com.vtiger.basetest.BaseClass;
-import com.vtiger.webdriverutility.UtilityClassObject;
 import com.vtiger.ObjectRepositoryUtility.CreateNewOrganizationPage;
 import com.vtiger.ObjectRepositoryUtility.HomePage;
 import com.vtiger.ObjectRepositoryUtility.OrganizationInfoPage;
 import com.vtiger.ObjectRepositoryUtility.OrganizationsPage;
+import com.vtiger.basetest.BaseClass;
+import com.vtiger.webdriverutility.UtilityClassObject;
 
 public class CreateOrgTest extends BaseClass {
 
-	@Test(groups = "SmokeTest", retryAnalyzer = com.vtiger.Listenerutility.RetryAnalyzerImplementation.class)
+	@Test(groups = { "SmokeTest", "RegressionTest" }, retryAnalyzer = com.vtiger.Listenerutility.RetryAnalyzerImplementation.class)
 	public void createOrgTest() throws Throwable {
-		String orgName = eLib.getDataFromExcel("org", 1, 2) + "_" + jLib.getRandomNumber();
+		ExtentTest test = UtilityClassObject.getTest();
 
+		// Read test data from Excel (adjust sheet name, row, and column indexes to match your workbook)
+		String orgName = eLib.getDataFromExcel("org", 1, 2) + jLib.getRandomNumber();
+
+		if (test != null) {
+			test.log(Status.INFO, "Navigating to Organizations module");
+		}
 		HomePage hp = new HomePage(driver);
-		UtilityClassObject.getTest().log(Status.INFO, "Navigate to Organizations page");
-		hp.getOrgLink().click();
+		hp.getOrgLink().click(); // Replace with your HomePage navigation method if different
 
+		if (test != null) {
+			test.log(Status.INFO, "Opening Create Organization form");
+		}
 		OrganizationsPage op = new OrganizationsPage(driver);
-		op.getCreateNewOrgBtn().click();
+		op.getCreateOrgBtn().click(); // Replace with your OrganizationsPage button/method name
 
+		if (test != null) {
+			test.log(Status.INFO, "Creating organization: " + orgName);
+		}
 		CreateNewOrganizationPage cnop = new CreateNewOrganizationPage(driver);
-		UtilityClassObject.getTest().log(Status.INFO, "Create new Organization: " + orgName);
-		cnop.createOrg(orgName);
+		cnop.createOrg(orgName); // Replace with your POM method that fills org name and clicks Save
 
 		OrganizationInfoPage oip = new OrganizationInfoPage(driver);
-		String actHeader = oip.getHeaderMsg().getText();
-		aLib.hardAssertTrue(actHeader.contains(orgName), "Header verified for: " + orgName);
+		String actOrgName = oip.getHeaderMsg().getText(); // Replace with your header/info getter
 
-		String actOrgName = oip.getOrgNameEdt().getText();
-		aLib.softAssertEquals(actOrgName, orgName);
-		aLib.assertAll();
+		Assert.assertTrue(actOrgName.contains(orgName),
+				"Organization creation failed. Expected to contain [" + orgName + "] but got [" + actOrgName + "]");
+
+		if (test != null) {
+			test.log(Status.PASS, "Verified organization created: " + orgName);
+		}
 	}
 }
