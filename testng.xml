@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<suite name="Test">
+<suite name="Suite">
   <listeners>
-    <listener class-name="com.vtiger.Listenerutility.ListenerImpClass"/>
+    <listener class-name="com.vtiger.Listenerutility.ListenerImplementation"/>
   </listeners>
   <test thread-count="5" name="Test">
     <packages>
