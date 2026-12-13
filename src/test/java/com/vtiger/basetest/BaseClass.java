@@ -43,14 +43,35 @@ public class BaseClass {
 	@Parameters("BROWSER")
 	@BeforeClass(groups = { "SmokeTest", "RegressionTest" })
 	public void configBC(@Optional String browser) throws Throwable {
-		String BROWSER = (browser != null && !browser.isEmpty()) ? browser : fLib.getDataFromPropertiesFile("browser");
+		String sysBrowser = System.getProperty("BROWSER", System.getProperty("browser"));
+		String BROWSER = (browser != null && !browser.isEmpty()) ? browser
+				: (sysBrowser != null && !sysBrowser.isEmpty()) ? sysBrowser
+				: fLib.getDataFromPropertiesFile("browser");
+
+		boolean isHeadless = Boolean.parseBoolean(System.getProperty("headless", "false"));
 
 		if (BROWSER.equalsIgnoreCase("chrome")) {
-			driver = new ChromeDriver();
+			org.openqa.selenium.chrome.ChromeOptions options = new org.openqa.selenium.chrome.ChromeOptions();
+			if (isHeadless) {
+				options.addArguments("--headless=new");
+			}
+			driver = new ChromeDriver(options);
 		} else if (BROWSER.equalsIgnoreCase("firefox")) {
-			driver = new FirefoxDriver();
+			org.openqa.selenium.firefox.FirefoxOptions options = new org.openqa.selenium.firefox.FirefoxOptions();
+			if (isHeadless) {
+				options.addArguments("-headless");
+			}
+			driver = new FirefoxDriver(options);
 		} else if (BROWSER.equalsIgnoreCase("edge")) {
-			driver = new EdgeDriver();
+			String edgeDriverPath = System.getProperty("webdriver.edge.driver");
+			if (edgeDriverPath != null && !edgeDriverPath.isEmpty()) {
+				System.setProperty("webdriver.edge.driver", edgeDriverPath);
+			}
+			org.openqa.selenium.edge.EdgeOptions options = new org.openqa.selenium.edge.EdgeOptions();
+			if (isHeadless) {
+				options.addArguments("--headless=new");
+			}
+			driver = new EdgeDriver(options);
 		} else {
 			driver = new ChromeDriver();
 		}
@@ -58,7 +79,6 @@ public class BaseClass {
 		sdriver = driver;
 		UtilityClassObject.setDriver(driver);
 	}
-
 	@BeforeMethod(groups = { "SmokeTest", "RegressionTest" })
 	public void configBM() throws Throwable {
 		String URL = fLib.getDataFromPropertiesFile("url");
