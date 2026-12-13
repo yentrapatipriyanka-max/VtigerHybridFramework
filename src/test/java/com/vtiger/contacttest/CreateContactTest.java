@@ -11,18 +11,24 @@ import com.vtiger.ObjectRepositoryUtility.HomePage;
 
 public class CreateContactTest extends BaseClass {
 
+	private void logInfo(String message) {
+		if (UtilityClassObject.getTest() != null) {
+			UtilityClassObject.getTest().log(Status.INFO, message);
+		}
+	}
+
 	@Test(groups = "RegressionTest")
 	public void createContactTest() throws Throwable {
 		String lastName = eLib.getDataFromExcel("contact", 1, 2) + "_" + jLib.getRandomNumber();
 		String mobile = eLib.getDataFromExcel("contact", 1, 3);
 
 		HomePage hp = new HomePage(driver);
-		UtilityClassObject.getTest().log(Status.INFO, "Navigate to Contacts page");
+		logInfo("Navigate to Contacts page");
 		hp.getContactLink().click();
 
 		ContactsPage cp = new ContactsPage(driver);
 		cp.getCreateNewContactBtn().click();
-		UtilityClassObject.getTest().log(Status.INFO, "Create new Contact: " + lastName);
+		logInfo("Create new Contact: " + lastName);
 		cp.createContact(lastName, mobile);
 
 		ContactInfoPage cip = new ContactInfoPage(driver);
